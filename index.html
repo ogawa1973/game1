@@ -5,212 +5,89 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>かえりみちクエスト | 最寄駅から自宅まで歩くRPG</title>
+  <title>NEON TETRIS | スマホ対応テトリス</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" />
-  <!-- Leaflet CSS (OpenStreetMap) -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div id="app" class="app-shell">
-    <!-- ==================== 1. タイトル / ルート設定画面 ==================== -->
-    <section id="screen-setup" class="screen active">
-      <div class="title-banner">
-        <div class="pixel-badge">REAL MAP RPG</div>
-        <h1 class="game-title">かえりみち<br />クエスト</h1>
-        <p class="game-subtitle">〜 最寄駅から自宅まで無事帰れるか 〜</p>
+  <div class="tetris-shell">
+    <!-- 上部ヘッダー -->
+    <header class="top-bar">
+      <div class="brand">NEON TETRIS</div>
+      <div class="score-pills">
+        <div class="pill">
+          <span class="pill-label">SCORE</span>
+          <strong id="hud-score">0</strong>
+        </div>
+        <div class="pill">
+          <span class="pill-label">BEST</span>
+          <strong id="hud-best">0</strong>
+        </div>
       </div>
-
-      <div class="rpg-box setup-card">
-        <div class="form-group">
-          <label for="input-station">🚉 出発地（最寄駅など）</label>
-          <div class="input-row">
-            <input id="input-station" type="text" placeholder="例: 渋谷駅 / 新宿駅" value="渋谷駅" />
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="input-home">🏠 目的地（自宅・ゴール付近）</label>
-          <div class="input-row">
-            <input id="input-home" type="text" placeholder="例: 代々木公園 / 住所や施設名" value="代々木公園" />
-            <button id="btn-use-current-loc" type="button" class="btn-mini" title="現在地をセット">📍現在地</button>
-          </div>
-          <small class="hint-text">※プライバシー保護のため、自宅の少し手前のランドマーク入力もおすすめです</small>
-        </div>
-
-        <div class="form-group">
-          <label>🗺️ 地図モード</label>
-          <div class="mode-toggle">
-            <button type="button" class="mode-btn active" data-map-mode="osm">OpenStreetMap (無料・即時)</button>
-            <button type="button" class="mode-btn" data-map-mode="google">Google Maps (APIキー)</button>
-          </div>
-          <div id="google-api-box" class="hidden" style="margin-top: 8px;">
-            <input id="input-gmaps-key" type="password" placeholder="Google Maps APIキーを入力" />
-            <small class="hint-text">※Maps JavaScript API &amp; Directions API が必要です</small>
-          </div>
-        </div>
-
-        <button id="btn-start-quest" type="button" class="rpg-btn primary full-width">
-          ⚔️ ぼうけんに でかける！
-        </button>
-
-        <button id="btn-continue-quest" type="button" class="rpg-btn secondary full-width hidden">
-          💾 つづきから さいかいする
-        </button>
+      <div class="top-actions">
+        <button id="btn-bgm" type="button" class="icon-btn" title="BGM切替">🎵</button>
+        <button id="btn-pause" type="button" class="icon-btn" title="一時停止">⏸</button>
       </div>
+    </header>
 
-      <div class="setup-footer">
-        <button id="btn-toggle-sound-setup" type="button" class="btn-mini">🔊 サウンド: ON</button>
-      </div>
-    </section>
+    <!-- メインゲームエリア -->
+    <main class="play-area">
+      <!-- 左パネル: HOLD & ステータス -->
+      <aside class="side-panel left">
+        <div class="mini-box" id="box-hold" title="ホールド">
+          <div class="mini-title">HOLD</div>
+          <canvas id="canvas-hold" width="72" height="56"></canvas>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">LEVEL</div>
+          <div id="hud-level" class="stat-val">1</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">LINES</div>
+          <div id="hud-lines" class="stat-val">0</div>
+        </div>
+      </aside>
 
-    <!-- ==================== 2. フィールド（マップ歩行）画面 ==================== -->
-    <section id="screen-field" class="screen">
-      <!-- 上部ステータスバー -->
-      <header class="hud-top rpg-box">
-        <div class="hud-row">
-          <div class="hero-status">
-            <span class="hero-name">ゆうしゃ</span>
-            <span class="hero-lv">Lv.<span id="hud-lv">1</span></span>
-          </div>
-          <div class="hud-gold">💰 <span id="hud-gold">0</span> G</div>
-          <div class="hud-controls">
-            <button id="btn-sound" type="button" class="icon-btn" title="サウンド切替">🔊</button>
-            <button id="btn-menu" type="button" class="icon-btn" title="メニュー">🎒</button>
-          </div>
-        </div>
-        <div class="bars-row">
-          <div class="bar-wrap">
-            <span class="bar-label">HP</span>
-            <div class="bar-track"><div id="hud-hp-bar" class="bar-fill hp" style="width: 100%"></div></div>
-            <span id="hud-hp-text" class="bar-val">30/30</span>
-          </div>
-          <div class="bar-wrap">
-            <span class="bar-label">MP</span>
-            <div class="bar-track"><div id="hud-mp-bar" class="bar-fill mp" style="width: 100%"></div></div>
-            <span id="hud-mp-text" class="bar-val">10/10</span>
-          </div>
-        </div>
-        <div class="route-progress-wrap">
-          <div class="route-info">
-            <span id="hud-route-name">駅 ➔ 自宅</span>
-            <span id="hud-dist-left">残り 0m</span>
-          </div>
-          <div class="bar-track progress"><div id="hud-route-bar" class="bar-fill route" style="width: 0%"></div></div>
-        </div>
-      </header>
+      <!-- 中央: テトリスボード -->
+      <div class="board-wrap">
+        <canvas id="canvas-board"></canvas>
+        <div id="action-banner" class="action-banner hidden">TETRIS!</div>
 
-      <!-- リアル地図コンテナ -->
-      <div class="map-stage">
-        <div id="map-container"></div>
-        <!-- 地図上のプレイヤーオーバーレイ（中央固定やマーカー補助） -->
-        <div class="map-floating-controls">
-          <button id="btn-gps-toggle" type="button" class="gps-pill" data-gps="off">
-            📡 GPS連動: OFF
-          </button>
-          <button id="btn-recenter" type="button" class="gps-pill">🎯 現在地へ</button>
+        <!-- スタート / ポーズ / ゲームオーバーオーバーレイ -->
+        <div id="overlay" class="overlay">
+          <div class="overlay-card">
+            <h1 id="overlay-title">NEON TETRIS</h1>
+            <p id="overlay-desc">ボタン・スワイプ・キーボードで操作できます</p>
+            <div id="overlay-score" class="overlay-score hidden"></div>
+            <button id="btn-start" type="button" class="btn-primary">▶ ゲームスタート</button>
+          </div>
         </div>
       </div>
 
-      <!-- 下部ログ＆操作パネル -->
-      <footer class="field-bottom">
-        <div id="field-log" class="rpg-box message-log">
-          最寄駅に到着した！自宅を目指して歩こう！
+      <!-- 右パネル: NEXT 3 -->
+      <aside class="side-panel right">
+        <div class="mini-box next-box">
+          <div class="mini-title">NEXT</div>
+          <canvas id="canvas-next" width="72" height="180"></canvas>
         </div>
+      </aside>
+    </main>
 
-        <div class="controls-area">
-          <!-- 仮想パッド & 前進ボタン -->
-          <div class="dpad-wrap">
-            <button id="btn-step-back" type="button" class="rpg-btn small">◀ もどる</button>
-            <button id="btn-step-forward" type="button" class="rpg-btn primary walk-btn">
-              👣 ルートを すすむ
-            </button>
-          </div>
-          <div class="sub-actions">
-            <button id="btn-rest-check" type="button" class="rpg-btn small">✨ かいふく</button>
-            <button id="btn-status-open" type="button" class="rpg-btn small">🛡️ そうび</button>
-            <button id="btn-quit-open" type="button" class="rpg-btn small">🏠 タイトル</button>
-          </div>
-        </div>
-      </footer>
-    </section>
-
-    <!-- ==================== 3. バトル画面 ==================== -->
-    <section id="screen-battle" class="screen">
-      <div class="battle-bg">
-        <div class="battle-hud-top rpg-box">
-          <div class="hero-status">
-            <span>ゆうしゃ Lv.<span id="btl-lv">1</span></span>
-            <span>HP <span id="btl-hp">30/30</span></span>
-            <span>MP <span id="btl-mp">10/10</span></span>
-          </div>
-        </div>
-
-        <div class="enemy-stage">
-          <div id="enemy-name-badge" class="rpg-box enemy-badge">終電スライム</div>
-          <div class="enemy-hp-wrap">
-            <div class="bar-track"><div id="enemy-hp-bar" class="bar-fill enemy" style="width: 100%"></div></div>
-          </div>
-          <div id="enemy-sprite-box" class="enemy-sprite-box"></div>
-        </div>
-
-        <div id="battle-log" class="rpg-box battle-log">
-          終電スライム が あらわれた！
-        </div>
-
-        <div id="battle-commands" class="rpg-box battle-commands">
-          <button type="button" class="rpg-btn cmd-btn" data-cmd="attack">⚔️ たたかう</button>
-          <button type="button" class="rpg-btn cmd-btn" data-cmd="skill">⚡ とくぎ</button>
-          <button type="button" class="rpg-btn cmd-btn" data-cmd="item">🎒 どうぐ</button>
-          <button type="button" class="rpg-btn cmd-btn" data-cmd="run">💨 にげる</button>
-        </div>
-
-        <!-- とくぎ・どうぐサブメニュー -->
-        <div id="battle-submenu" class="rpg-box battle-submenu hidden">
-          <div id="battle-submenu-list" class="submenu-list"></div>
-          <button id="btn-submenu-back" type="button" class="rpg-btn small full-width">◀ もどる</button>
-        </div>
+    <!-- 下部スマホ用ゲームパッド -->
+    <footer class="controls">
+      <div class="ctrl-left">
+        <button id="btn-left" type="button" class="pad-btn" aria-label="左">◀</button>
+        <button id="btn-down" type="button" class="pad-btn" aria-label="下">▼</button>
+        <button id="btn-right" type="button" class="pad-btn" aria-label="右">▶</button>
       </div>
-    </section>
-
-    <!-- ==================== 4. ステータス / そうびモーダル ==================== -->
-    <div id="modal-status" class="modal hidden">
-      <div class="rpg-box modal-card">
-        <h2>🛡️ ステータス・そうび</h2>
-        <div id="status-details" class="status-grid"></div>
-        <h3>🎒 もちもの・そうび</h3>
-        <div id="inventory-list" class="inventory-list"></div>
-        <button id="btn-close-status" type="button" class="rpg-btn primary full-width">とじる</button>
+      <div class="ctrl-right">
+        <button id="btn-hold" type="button" class="pad-btn sub-btn" aria-label="ホールド">HOLD</button>
+        <button id="btn-drop" type="button" class="pad-btn drop-btn" aria-label="ハードドロップ">⏬</button>
+        <button id="btn-rotate" type="button" class="pad-btn rotate-btn" aria-label="回転">↻</button>
       </div>
-    </div>
-
-    <!-- ==================== 5. 道中イベントモーダル ==================== -->
-    <div id="modal-event" class="modal hidden">
-      <div class="rpg-box modal-card event-card">
-        <div id="event-icon" class="event-icon">🏪</div>
-        <h2 id="event-title">コンビニを見つけた！</h2>
-        <p id="event-desc" class="event-desc"></p>
-        <div id="event-choices" class="event-choices"></div>
-      </div>
-    </div>
-
-    <!-- ==================== 6. クリア / ゲームオーバー画面 ==================== -->
-    <div id="modal-result" class="modal hidden">
-      <div class="rpg-box modal-card result-card">
-        <div id="result-icon" class="event-icon">🏠</div>
-        <h2 id="result-title">ただいま！自宅に到着！</h2>
-        <p id="result-desc" class="event-desc"></p>
-        <div id="result-stats" class="status-grid"></div>
-        <button id="btn-result-restart" type="button" class="rpg-btn primary full-width">タイトルへもどる</button>
-      </div>
-    </div>
+    </footer>
   </div>
 
-  <!-- Leaflet JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/tetris.js"></script>
 </body>
 </html>
