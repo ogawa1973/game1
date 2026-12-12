@@ -1,0 +1,10 @@
+# Node / Capacitor
+node_modules/
+android/
+ios/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
