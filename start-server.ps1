@@ -1,4 +1,4 @@
-# ゼロ依存 PowerShell ローカルHTTPサーバー (http://localhost:8080)
+# Zero-dependency PowerShell Local HTTP Server (http://localhost:8080)
 $port = 8080
 $root = $PSScriptRoot
 if (-not $root) { $root = (Get-Location).Path }
@@ -9,14 +9,14 @@ $listener.Prefixes.Add("http://localhost:$port/")
 try {
     $listener.Start()
 } catch {
-    Write-Host "ポート $port を開けませんでした: $_" -ForegroundColor Red
+    Write-Host "Failed to open port ${port}: $_" -ForegroundColor Red
     exit 1
 }
 
 Write-Host "==========================================" -ForegroundColor Cyan
-Write-Host " かえりみちクエスト サーバー起動中！" -ForegroundColor Yellow
-Write-Host " ブラウザで http://localhost:$port を開いてください" -ForegroundColor Green
-Write-Host " 終了するには Ctrl+C を押してください" -ForegroundColor Gray
+Write-Host " Local server running!" -ForegroundColor Yellow
+Write-Host " Open http://localhost:$port in browser" -ForegroundColor Green
+Write-Host " Press Ctrl+C to stop" -ForegroundColor Gray
 Write-Host "==========================================" -ForegroundColor Cyan
 
 $mimeTypes = @{
