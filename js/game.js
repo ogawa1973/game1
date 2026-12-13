@@ -14,6 +14,7 @@ const DOGS = [
   {
     id: 0,
     name: 'てとら',
+    breed: 'ポメラニアン',
     skillName: 'もふもふバースト',
     desc: '中央のツムをまるごとふわふわ大消去！',
     imgSrc: 'assets/dog1.jpg',
@@ -23,6 +24,7 @@ const DOGS = [
   {
     id: 1,
     name: 'らびぃ',
+    breed: 'パピヨン',
     skillName: 'バタフライ変身',
     desc: 'まわりのツムを「らびぃ」に変身させて大チャンス！',
     imgSrc: 'assets/dog3.jpg',
@@ -32,6 +34,7 @@ const DOGS = [
   {
     id: 2,
     name: 'ふうか',
+    breed: 'ミニチュアダックスフント',
     skillName: 'ロングダッシュ',
     desc: '横2列を一気に駆け抜けてドカンと消去！',
     imgSrc: 'assets/dog2.jpg',
@@ -715,7 +718,7 @@ document.querySelectorAll('.dog-card').forEach((card) => {
     state.selectedDog = parseInt(card.dataset.dog, 10);
     const dog = DOGS[state.selectedDog];
     document.getElementById('selected-skill-desc').innerHTML =
-      `<strong>${dog.name}（${dog.skillName}）</strong>：${dog.desc}`;
+      `<strong>${dog.name}（${dog.breed}）</strong>：${dog.desc}`;
     sound.init();
     sound.chain(state.selectedDog + 2);
   });
