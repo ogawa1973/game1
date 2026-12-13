@@ -1,17 +1,17 @@
 {
-  "name": "ネオンテトリス",
-  "short_name": "テトリス",
-  "description": "スマホでもPCでも気持ちよく遊べる本格テトリス",
+  "name": "てとらびふう - わんこパズル",
+  "short_name": "てとらびふう",
+  "description": "3匹のわんこを指でなぞってつなげるツムツム風パズルゲーム",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b0f19",
-  "theme_color": "#0b0f19",
+  "background_color": "#fff5f7",
+  "theme_color": "#ff758f",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230b0f19'/><rect x='14' y='26' width='12' height='12' fill='%2300e5ff'/><rect x='26' y='26' width='12' height='12' fill='%2300e5ff'/><rect x='38' y='26' width='12' height='12' fill='%2300e5ff'/><rect x='26' y='14' width='12' height='12' fill='%23c084fc'/></svg>",
-      "sizes": "192x192",
-      "type": "image/svg+xml"
+      "src": "assets/dog1.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
     }
   ]
 }

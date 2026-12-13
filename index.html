@@ -4,90 +4,129 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>NEON TETRIS | スマホ対応テトリス</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>てとらびふう | わんこつなげパズル</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div class="tetris-shell">
-    <!-- 上部ヘッダー -->
-    <header class="top-bar">
-      <div class="brand">NEON TETRIS</div>
-      <div class="score-pills">
-        <div class="pill">
-          <span class="pill-label">SCORE</span>
-          <strong id="hud-score">0</strong>
-        </div>
-        <div class="pill">
-          <span class="pill-label">BEST</span>
-          <strong id="hud-best">0</strong>
-        </div>
+  <div class="game-shell" id="game-shell">
+    <!-- ==================== 1. タイトル & わんこ選択画面 ==================== -->
+    <section id="screen-title" class="screen active">
+      <div class="title-hero">
+        <div class="hibiscus-badge">🌺 わんこなぞりパズル 🌺</div>
+        <h1 class="game-logo">てとらびふう</h1>
+        <p class="game-tagline">3匹のわんこを指でなぞってつなげよう！</p>
       </div>
-      <div class="top-actions">
-        <button id="btn-bgm" type="button" class="icon-btn" title="BGM切替">🎵</button>
-        <button id="btn-pause" type="button" class="icon-btn" title="一時停止">⏸</button>
+
+      <div class="dog-showcase">
+        <button type="button" class="dog-card selected" data-dog="0">
+          <div class="dog-avatar-wrap"><img src="assets/dog1.jpg" alt="てと" /></div>
+          <div class="dog-name">てと</div>
+          <div class="dog-skill-tag">もふもふバースト</div>
+        </button>
+        <button type="button" class="dog-card" data-dog="1">
+          <div class="dog-avatar-wrap"><img src="assets/dog2.jpg" alt="らび" /></div>
+          <div class="dog-name">らび</div>
+          <div class="dog-skill-tag">ロングダッシュ</div>
+        </button>
+        <button type="button" class="dog-card" data-dog="2">
+          <div class="dog-avatar-wrap"><img src="assets/dog3.jpg" alt="ふう" /></div>
+          <div class="dog-name">ふう</div>
+          <div class="dog-skill-tag">バタフライ変身</div>
+        </button>
       </div>
-    </header>
 
-    <!-- メインゲームエリア -->
-    <main class="play-area">
-      <!-- 左パネル: HOLD & ステータス -->
-      <aside class="side-panel left">
-        <div class="mini-box" id="box-hold" title="ホールド">
-          <div class="mini-title">HOLD</div>
-          <canvas id="canvas-hold" width="72" height="56"></canvas>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">LEVEL</div>
-          <div id="hud-level" class="stat-val">1</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">LINES</div>
-          <div id="hud-lines" class="stat-val">0</div>
-        </div>
-      </aside>
+      <div class="skill-desc-box" id="selected-skill-desc">
+        <strong>てと（もふもふバースト）</strong>：中央のツムをまるごとふわふわ大消去！
+      </div>
 
-      <!-- 中央: テトリスボード -->
-      <div class="board-wrap">
-        <canvas id="canvas-board"></canvas>
-        <div id="action-banner" class="action-banner hidden">TETRIS!</div>
+      <div class="title-stats">
+        🏆 ハイスコア: <strong id="title-best">0</strong>
+      </div>
 
-        <!-- スタート / ポーズ / ゲームオーバーオーバーレイ -->
-        <div id="overlay" class="overlay">
-          <div class="overlay-card">
-            <h1 id="overlay-title">NEON TETRIS</h1>
-            <p id="overlay-desc">ボタン・スワイプ・キーボードで操作できます</p>
-            <div id="overlay-score" class="overlay-score hidden"></div>
-            <button id="btn-start" type="button" class="btn-primary">▶ ゲームスタート</button>
+      <button id="btn-start-game" type="button" class="btn-play">🐾 プレイする！</button>
+
+      <div class="title-footer">
+        <button id="btn-sound-title" type="button" class="btn-chip">🔊 サウンド: ON</button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. パズルプレイ画面 ==================== -->
+    <section id="screen-play" class="screen">
+      <!-- 上部HUD -->
+      <header class="play-hud">
+        <div class="time-circle">
+          <span class="time-label">TIME</span>
+          <strong id="hud-time">60</strong>
+        </div>
+
+        <div class="score-area">
+          <div class="score-row">
+            <span class="score-label">SCORE</span>
+            <strong id="hud-score">0</strong>
+          </div>
+          <div class="fever-wrap">
+            <span class="fever-label" id="fever-label">FEVER</span>
+            <div class="fever-track">
+              <div id="fever-bar" class="fever-fill" style="width: 0%"></div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- 右パネル: NEXT 3 -->
-      <aside class="side-panel right">
-        <div class="mini-box next-box">
-          <div class="mini-title">NEXT</div>
-          <canvas id="canvas-next" width="72" height="180"></canvas>
+        <div class="hud-btns">
+          <button id="btn-sound-play" type="button" class="icon-btn" title="サウンド">🔊</button>
+          <button id="btn-pause" type="button" class="icon-btn" title="一時停止">⏸</button>
         </div>
-      </aside>
-    </main>
+      </header>
 
-    <!-- 下部スマホ用ゲームパッド -->
-    <footer class="controls">
-      <div class="ctrl-left">
-        <button id="btn-left" type="button" class="pad-btn" aria-label="左">◀</button>
-        <button id="btn-down" type="button" class="pad-btn" aria-label="下">▼</button>
-        <button id="btn-right" type="button" class="pad-btn" aria-label="右">▶</button>
+      <!-- パズル盤面 -->
+      <main class="board-stage">
+        <canvas id="puzzle-canvas"></canvas>
+        <div id="combo-badge" class="combo-badge hidden">
+          <span id="combo-num">0</span> COMBO!
+        </div>
+        <div id="callout-banner" class="callout-banner hidden">FEVER TIME!!</div>
+      </main>
+
+      <!-- 下部スキル＆シャッフルバー -->
+      <footer class="play-bottom">
+        <button id="btn-skill" type="button" class="skill-btn" disabled>
+          <div class="skill-ring">
+            <img id="skill-dog-img" src="assets/dog1.jpg" alt="マイわんこ" />
+            <div id="skill-gauge-overlay" class="skill-gauge-overlay"></div>
+          </div>
+          <div class="skill-text">
+            <span id="skill-btn-name">もふもふバースト</span>
+            <small id="skill-btn-status">0 / 12</small>
+          </div>
+        </button>
+
+        <button id="btn-shuffle" type="button" class="shuffle-btn" title="シャッフル">
+          🌀<span>まぜる</span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- ==================== 3. リザルト / ポーズモーダル ==================== -->
+    <div id="modal-overlay" class="modal hidden">
+      <div class="modal-card">
+        <div id="modal-dogs" class="modal-dogs">
+          <img src="assets/dog1.jpg" alt="てと" />
+          <img src="assets/dog2.jpg" alt="らび" />
+          <img src="assets/dog3.jpg" alt="ふう" />
+        </div>
+        <h2 id="modal-title">TIME UP!</h2>
+        <div id="modal-score" class="modal-score">0</div>
+        <div id="modal-sub" class="modal-sub"></div>
+        <div class="modal-actions">
+          <button id="btn-modal-retry" type="button" class="btn-play">🐾 もう一度あそぶ</button>
+          <button id="btn-modal-home" type="button" class="btn-chip">🏠 タイトルへ</button>
+        </div>
       </div>
-      <div class="ctrl-right">
-        <button id="btn-hold" type="button" class="pad-btn sub-btn" aria-label="ホールド">HOLD</button>
-        <button id="btn-drop" type="button" class="pad-btn drop-btn" aria-label="ハードドロップ">⏬</button>
-        <button id="btn-rotate" type="button" class="pad-btn rotate-btn" aria-label="回転">↻</button>
-      </div>
-    </footer>
+    </div>
   </div>
 
-  <script type="module" src="js/tetris.js"></script>
+  <script type="module" src="js/game.js"></script>
 </body>
 </html>
