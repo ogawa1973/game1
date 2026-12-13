@@ -13,7 +13,7 @@ const TARGET_TSUMS = 42;
 const DOGS = [
   {
     id: 0,
-    name: 'てと',
+    name: 'てとら',
     skillName: 'もふもふバースト',
     desc: '中央のツムをまるごとふわふわ大消去！',
     imgSrc: 'assets/dog1.jpg',
@@ -22,29 +22,29 @@ const DOGS = [
   },
   {
     id: 1,
-    name: 'らび',
+    name: 'らびぃ',
+    skillName: 'バタフライ変身',
+    desc: 'まわりのツムを「らびぃ」に変身させて大チャンス！',
+    imgSrc: 'assets/dog3.jpg',
+    ringColor: '#ff7597',
+    bgColor: '#ffd6e0',
+  },
+  {
+    id: 2,
+    name: 'ふうか',
     skillName: 'ロングダッシュ',
     desc: '横2列を一気に駆け抜けてドカンと消去！',
     imgSrc: 'assets/dog2.jpg',
     ringColor: '#8e7dff',
     bgColor: '#d8d4ff',
   },
-  {
-    id: 2,
-    name: 'ふう',
-    skillName: 'バタフライ変身',
-    desc: 'まわりのツムを「ふう」に変身させて大チャンス！',
-    imgSrc: 'assets/dog3.jpg',
-    ringColor: '#ff7597',
-    bgColor: '#ffd6e0',
-  },
 ];
 
-// 5種類のツム定義 (0-2: 3匹の愛犬, 3: ハイビスカス, 4: おやつボーン)
+// 5種類のツム定義 (0: てとら, 1: らびぃ, 2: ふうか, 3: ハイビスカス, 4: おやつボーン)
 const TSUM_META = [
   { ring: '#ffd166', bg: '#fff3c4', imgIndex: 0 },
-  { ring: '#8e7dff', bg: '#d8d4ff', imgIndex: 1 },
-  { ring: '#ff7597', bg: '#ffd6e0', imgIndex: 2 },
+  { ring: '#ff7597', bg: '#ffd6e0', imgIndex: 1 },
+  { ring: '#8e7dff', bg: '#d8d4ff', imgIndex: 2 },
   { ring: '#ff9f1c', bg: '#fff0d6', symbol: 'hibiscus' },
   { ring: '#4cc9f0', bg: '#dff7ff', symbol: 'bone' },
 ];
@@ -341,14 +341,26 @@ function activateSkill() {
   showCallout(`${dog.name}の ${dog.skillName}!!`);
 
   if (state.selectedDog === 0) {
-    // てと: 中央まるごと消去
+    // てとら（ポメラニアン）: 中央まるごと消去
     const cx = state.w / 2;
     const cy = state.h * 0.56;
     const blastR = Math.min(state.w, state.h) * 0.36;
     const victims = state.tsums.filter((t) => !t.isBomb && Math.hypot(t.x - cx, t.y - cy) <= blastR);
     removeTsums(victims, 'skill');
   } else if (state.selectedDog === 1) {
-    // らび: 横2列ダッシュ消去
+    // らびぃ（パピヨン）: ランダムな別ツムを最大10個「らびぃ」に変身
+    const others = state.tsums.filter((t) => !t.isBomb && t.type !== 1);
+    for (let i = others.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [others[i], others[j]] = [others[j], others[i]];
+    }
+    others.slice(0, 10).forEach((t) => {
+      t.type = 1;
+      spawnParticles(t.x, t.y, '#ff7597', 6);
+    });
+    updateHUD();
+  } else {
+    // ふうか（ミニチュアダックス）: 横2列ダッシュ消去
     const y1 = state.h * 0.42;
     const y2 = state.h * 0.72;
     const band = state.radius * 2.1;
@@ -356,18 +368,6 @@ function activateSkill() {
       (t) => !t.isBomb && (Math.abs(t.y - y1) <= band || Math.abs(t.y - y2) <= band)
     );
     removeTsums(victims, 'skill');
-  } else {
-    // ふう: ランダムな別ツムを最大10個「ふう」に変身
-    const others = state.tsums.filter((t) => !t.isBomb && t.type !== 2);
-    for (let i = others.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [others[i], others[j]] = [others[j], others[i]];
-    }
-    others.slice(0, 10).forEach((t) => {
-      t.type = 2;
-      spawnParticles(t.x, t.y, '#ff7597', 6);
-    });
-    updateHUD();
   }
 }
 
