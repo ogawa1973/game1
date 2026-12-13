@@ -34,7 +34,7 @@ const DOGS = [
   {
     id: 2,
     name: 'ふうか',
-    breed: 'ミニチュアダックスフント',
+    breed: 'ミニチュアダックス',
     skillName: 'ロングダッシュ',
     desc: '横2列を一気に駆け抜けてドカンと消去！',
     imgSrc: 'assets/dog2.jpg',
